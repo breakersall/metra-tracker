@@ -15,7 +15,8 @@ live map, so you can get a push when your train is late, hear a morning brief on
 - **Late equipment**: for trains that start at your station, it warns when the inbound train bringing your equipment is
   running late.
 - **Events for automations**: delay, delay_risk, disruption, cancelled, departed, arrived, alert_new and more.
-- **Commuting today switch**: turn it off when you work from home and the add-on stays quiet.
+- **Commuting today switch**: turn it off when you work from home or are away and the add-on stays quiet until you
+  turn it back on. Left alone, it follows your commute days (on weekdays, off at weekends).
 - **Live map**: a sidebar panel showing your line, stations, every live train coloured by delay, and your trips.
 
 Everything runs locally. The add-on talks only to Metra's API. The map page loads OpenStreetMap tiles and Leaflet

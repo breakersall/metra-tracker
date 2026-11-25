@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.3
+- Switching "Commuting today" off by hand now sticks: the 03:00 daily reset no longer turns it back on. It stays off
+  until you switch it on again, and then follows `commute_days` as before (automatic weekend off still works).
+
 ## 0.4.2
 - A trip that is late by the delay threshold or more (before departure or en route) now sets its Problem sensor.
 - After arrival, the departure sensor keeps the actual departure time instead of reverting to the schedule.

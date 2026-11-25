@@ -15,7 +15,7 @@ from .tracker import DAY_FILTERS, EventGate, TrackedTrip, TripConfig
 from .web import Web
 
 DATA = os.environ.get("METRA_DATA", "/data")
-VERSION = "0.4.2"
+VERSION = "0.4.3"
 FAST, SLOW = 30, 300  # tripupdates/positions poll seconds (in / outside a live window)
 ALERTS_FAST, ALERTS_SLOW = 60, 180
 PUBLISHED_EVERY = 15 * 60
@@ -163,20 +163,30 @@ class App:
                 if on and not self.commuting():
                     self.seed_events = True
                 self.store.data["commuting"] = on
-                log.info("Commuting today -> %s", payload)
+                # Switched off by hand: stays off (the daily reset won't turn it back on) until switched on by hand.
+                self.store.data["commuting_paused"] = not on
+                log.info("Commuting today -> %s%s", payload, "" if on else " (stays off until switched on)")
                 self.publish_commuting()
+                self.store.save()
                 self.next_due["compute"] = 0
 
     def daily_commute_reset(self, now):
+        """03:00 each day: on for commute days, off otherwise — unless it was switched off by hand."""
         today = now.date().isoformat()
         if now.hour >= COMMUTE_RESET_HOUR and self.store.data.get("commute_reset") != today:
             self.store.data["commute_reset"] = today
-            on = now.weekday() in DAY_FILTERS.get(self.opts.get("commute_days", "weekdays"), DAY_FILTERS["weekdays"])
-            if on and not self.commuting():
-                self.seed_events = True
-            self.store.data["commuting"] = on
-            log.info("Daily reset: commuting today = %s", self.store.data["commuting"])
+            if self.store.data.get("commuting_paused"):
+                self.store.data["commuting"] = False
+                log.info("Daily reset: commuting stays off (switched off by hand)")
+            else:
+                on = now.weekday() in DAY_FILTERS.get(self.opts.get("commute_days", "weekdays"),
+                                                      DAY_FILTERS["weekdays"])
+                if on and not self.commuting():
+                    self.seed_events = True
+                self.store.data["commuting"] = on
+                log.info("Daily reset: commuting today = %s", on)
             self.publish_commuting()
+            self.store.save()
 
     # ---------- main cycle ----------
     def cycle(self):

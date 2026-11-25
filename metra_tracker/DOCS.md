@@ -22,7 +22,7 @@ trips:
     to_station: Naperville
     departure: "17:20"
     days: weekdays
-commute_days: weekdays            # days "Commuting today" switches itself on (03:00)
+commute_days: weekdays            # days "Commuting today" switches itself on (03:00), unless you switched it off
 delay_threshold_min: 5            # first delay event at this many minutes late
 delay_change_min: 3               # further delay events when it changes by this much
 log_level: info
@@ -37,7 +37,9 @@ Per trip (e.g. `morning`):
 - `binary_sensor.metra_morning_problem`
 
 Shared:
-- `switch.metra_commuting_today`: turn off on days you don't commute; no events are sent while it's off.
+- `switch.metra_commuting_today`: no events are sent while it's off. At 03:00 it switches itself on for your
+  `commute_days` and off for the rest. If you switch it off yourself, it stays off (through the 03:00 reset and add-on
+  restarts) until you switch it on again; then the daily schedule resumes.
 - `event.metra_events`: subscribe to this in automations.
 - `sensor.metra_<line>_alerts`: active alerts for the line.
 - `binary_sensor.metra_feed`: whether Metra's live feed is reachable.
